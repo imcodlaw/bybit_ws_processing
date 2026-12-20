@@ -1,4 +1,5 @@
-BYBIT_WS_URI = "wss://stream.bybit.com/v5/public/linear"
+BYBIT_WS_URI = "wss://stream.bybit.com/v5/public"
+BYBIT_REST_URI = "https://api.bybit.com/v5/market"
 
 KLINES_SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "SUIUSDT"]
 TRADES_SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "SUIUSDT"]

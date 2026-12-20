@@ -1,0 +1,7 @@
+4 april 2026
+
+- db pool function adjustment for postgresql (done)
+- db inserts related logics (done)
+    - logic for inserting the data to the tables (done)
+- fixing backfiller
+    - testing the backfiller logics
