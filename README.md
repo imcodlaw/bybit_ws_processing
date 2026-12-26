@@ -1,20 +1,39 @@
-# Real-time crypto market data pipeline
+# Crypto market data pipeline
 
-Streams trades and 1-minute klines from exchanges into TimescaleDB, detects and repairs
-gaps, and builds 1-minute trade bars. Bybit spot + perp today; the connector interface
-is ready for Binance, Deribit, etc.
+Streams live trades and 1-minute candles from Bybit into TimescaleDB, and **finds and repairs its own gaps**
+when a connection drops or the process restarts.
+
+- **Self-repairing:** every gap is logged, then filled from the exchange's REST API or, failing that, its daily archive files. Gaps older than 3 days are only logged.
+- **Safe shutdown:** pending data is written before the process exits.
+- **Built to extend:** each exchange is one connector. Bybit spot and perpetuals work today; others can be added without changing the core.
+
+Built with Python (asyncio), websockets, asyncpg, polars and TimescaleDB.
 
 ## Run
 
+Tested with Python 3.12. You also need a PostgreSQL database with the TimescaleDB extension.
+
 ```bash
-cd /root/codes/py/bybit_ws
-/root/venv/bin/python main.py          # Ctrl+C / SIGTERM shuts down cleanly (flushes everything)
-/root/venv/bin/python -m pytest tests  # offline tests
+git clone https://github.com/imcodlaw/bybit_ws_processing.git
+cd bybit_ws_processing
+pip install -r requirements.txt pytest
+
+python -m pytest tests      # offline tests, no database or network needed
+python main.py              # start streaming; Ctrl+C shuts down cleanly
 ```
 
-The schema (`storage/schema.sql`) is applied automatically at startup and is idempotent.
-DB credentials come from `.env` (`DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_HOST`, `DB_PORT`).
-Symbols and tuning knobs are in `config/settings.py`.
+Before starting `main.py`, create a file called `.env` with your database settings:
+
+```
+DB_USER=...
+DB_PASSWORD=...
+DB_NAME=marketdata
+DB_HOST=localhost
+DB_PORT=5432
+```
+
+Tables are created automatically at startup. Symbols, timeouts and the log location (`LOG_FILE`) are in `config/settings.py`;
+change `LOG_FILE` to a folder you can write to.
 
 ## Layout
 
